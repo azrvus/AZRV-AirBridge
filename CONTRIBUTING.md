@@ -21,7 +21,7 @@ branches are deleted automatically. Issues, vulnerability alerts, Dependabot sec
 updates, secret scanning, and secret-scanning push protection are enabled.
 
 Firmware CI pins Arduino CLI 1.6.0, ESP32 core 4.0.0, and action commit revisions.
-The firmware-compile status will become required with strict up-to-date branches
-only after an actual successful run. CI does not test physical Bluetooth behavior.
+After a successful GitHub Actions run, firmware-compile is now a required check
+bound to GitHub Actions, with strict up-to-date branches. CI does not test physical Bluetooth behavior.
 The owner has approved development firmware uploads to this project board; a full
 flash erase and unrelated system-wide changes still require explicit approval.

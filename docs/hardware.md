@@ -14,6 +14,7 @@ and simultaneous iPhone connection still require physical tests.
 - Installed SDK enables Classic Bluetooth and A2DP.
 
 Run `scripts/compile.sh`, or set ARDUINO_CLI to another CLI executable path.
+Actual runtime results: [Phase 1 results](phase1-results.md).
 No library installation is required for Phase 1. This script only compiles.
 The diagnostics initialize the Bluetooth controller, Bluedroid, and A2DP Source;
 they do not start discovery, connect to headphones, change Wi-Fi, or play sound.
@@ -22,10 +23,10 @@ runtime initialization successful. No device identifiers are printed.
 
 ## Flashing — explicit approval required
 
+The owner approved development firmware uploads on 2026-12-05.
 Flashing replaces the existing application. Existing device contents have not
 been backed up. Do not erase flash or NVS during diagnostics. Before upload,
-close Arduino Serial Monitor and any other app using the USB port. Ask the
-owner for permission before executing an upload. After approval, use Arduino IDE
+close Arduino Serial Monitor and any other app using the USB port. Full flash erase still requires explicit approval. After approval, use Arduino IDE
 with ESP32 Dev Module and the detected USB serial port, or Arduino CLI upload
 with the same FQBN and `build/airbridge` input directory.
 

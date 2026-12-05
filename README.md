@@ -18,7 +18,8 @@ multipoint behavior require physical testing; no playback capability is claimed 
 ## Development status
 
 Phase 1: chip identity verified and Arduino diagnostics compiled successfully.
-Runtime verification awaits approval to flash; no audio playback is implemented. See [PROGRESS.md](PROGRESS.md).
+Runtime A2DP Source initialization passed on the connected board; no audio playback
+is implemented yet. See [hardware results](docs/phase1-results.md). See [PROGRESS.md](PROGRESS.md).
 
 ## License
 
