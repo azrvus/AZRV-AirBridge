@@ -25,6 +25,8 @@ jobs:
         run: ./scripts/test.sh
       - name: Compile firmware
         run: ARDUINO_CLI=arduino-cli ./scripts/compile.sh
+      - name: Compile silence-only pipeline diagnostics
+        run: ARDUINO_CLI=arduino-cli ./scripts/compile-pipeline-diagnostics.sh
       - name: Check shell syntax and whitespace
         run: |
           sh -n scripts/compile.sh scripts/bootstrap-a2dp.sh scripts/test.sh
