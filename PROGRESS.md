@@ -62,3 +62,8 @@ No source encoding/transport defect found in non-audible checks. Unsynchronized
 initial volume is a confirmed control-path gap and a plausible cause; sole playback
 root cause remains unproven. Wear detection is not confirmed in primary material.
 Detailed evidence and limits: docs/audio-investigation.md.
+
+User reports normal known iPhone audio, with usual near-mute at one bar and audible
+at two bars; user believes there is no in-ear sensor. Receiver general playback is
+working. ESP32 audibility after the AVRCP synchronization fix remains untested;
+no additional audible test or amplitude escalation performed.

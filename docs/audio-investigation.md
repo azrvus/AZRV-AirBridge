@@ -149,3 +149,21 @@ compete through multipoint, properly wear both earbuds, and play known audio on
 an iPhone at low volume. Report audibility and any actual Baseus-app wear-detection
 setting. No additional ESP32 tone or amplitude increase is requested or initiated.
 PR #2 remains draft and audible playback acceptance remains open.
+
+## User-provided receiver baseline
+
+The user reports normal familiar-audio playback from the iPhone: one volume bar
+is almost muted, two bars are audible, matching previous behavior. The user also
+believes this model has no in-ear sensor; manufacturer confirmation is still absent.
+This lowers the likelihood of a generally faulty/muted earbud output path or wear
+sensor being the principal cause. It does not exercise the ESP32's SBC decoder path
+because the iPhone's negotiated codec was not measured.
+
+With the available tools, no on-board non-audible method can establish the earbud's
+actual decoded/acoustic output. An over-the-air Bluetooth analyzer or receiver-side
+telemetry is not available, and neither is required or added to the project. The
+verified source-side boundary is valid SBC at AVDTP, outgoing HCI media and controller
+completion. AVRCP synchronization is fixed and peer-confirmed; whether that fixes
+audibility remains untested. The remaining next step is a controlled receiver-side
+comparison after synchronization, not another automatic 440 Hz/amplitude escalation.
+Do not mark audible playback accepted or merge PR #2 on the present evidence.
