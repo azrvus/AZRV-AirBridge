@@ -12,14 +12,19 @@ macOS virtual audio output / Linux PipeWire → authenticated local UDP PCM →
 ESP32 station-mode Wi-Fi and jitter buffer → Bluetooth Classic A2DP Source → headphones.
 
 No cloud service, browser streaming, or dedicated hotspot is planned.
-Stereo 16-bit PCM and SBC are initial targets. Radio coexistence, latency, and
-multipoint behavior require physical testing; no playback capability is claimed yet.
+Stereo 16-bit PCM to SBC playback and iPhone multipoint are verified on the
+available hardware. Wi-Fi/Bluetooth coexistence and actual latency remain to be measured.
 
 ## Development status
 
-Phase 1: chip identity verified and Arduino diagnostics compiled successfully.
-Runtime A2DP Source initialization passed on the connected board; no audio playback
-is implemented yet. See [hardware results](docs/phase1-results.md). See [PROGRESS.md](PROGRESS.md).
+Phase 1 hardware and runtime A2DP Source initialization are verified.
+Phase 2 now has user-confirmed audible SBC playback, persistent reconnect and
+bidirectional iPhone/ESP32 multipoint switching. The five physical acceptance checks passed; build/test status is tracked in
+[PR #2](https://github.com/azrvus/AZRV-AirBridge/pull/2). Wi-Fi streaming and desktop system-audio clients are not
+yet implemented.
+
+See [progress](PROGRESS.md), [Bluetooth setup](docs/bluetooth.md),
+[hardware results](docs/phase2-results.md) and [pipeline investigation](docs/audio-investigation.md).
 
 ## License
 

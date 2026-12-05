@@ -25,3 +25,8 @@ After a successful GitHub Actions run, firmware-compile is now a required check
 bound to GitHub Actions, with strict up-to-date branches. CI does not test physical Bluetooth behavior.
 The owner has approved development firmware uploads to this project board; a full
 flash erase and unrelated system-wide changes still require explicit approval.
+
+Functional verification: Phase 1 feature-branch pushes and protected PR #1 merge
+with a merge commit succeeded without bypassing protection. Its remote branch was
+automatically removed. Phase 2 feature-branch push and draft PR #2 also succeeded.
+The main protection API confirms enforcement for everyone and strict CI checks.

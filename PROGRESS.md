@@ -1,21 +1,54 @@
-# Progress
+# AZRV AirBridge progress
 
-- [x] Inspect workspace and GitHub authentication.
-- [x] Verify remote repository is empty.
-- [x] Inspect installed Arduino tooling (CLI 1.6.0, ESP32 core 4.0.0).
-- [x] Establish and push main.
-- [x] Identify connected ESP32-D0WD-V3 revision 3.1 and Bluetooth Classic support.
-- [x] Compile minimal hardware diagnostics (core 4.0.0 / IDF 6.1.1).
-- [x] Obtain standing development-flash approval; verify runtime diagnostics.
-- [ ] Phase 2: A2DP Source discovery, pairing, quiet tone, persistence, multipoint.
-- [ ] Phase 3: station Wi-Fi and local audio transport.
-- [ ] Phase 4: macOS audio integration.
-- [ ] Phase 5: ARM64 PipeWire integration.
-- [ ] Phase 6: security, performance measurement, installation, CI, documentation.
+## Phase 1 — complete
 
-No physical playback, pairing, radio coexistence, or latency tests performed.
+- [x] Inspect GitHub, Arduino CLI 1.6.0 and ESP32 core 4.0.0 / IDF 6.1.1.
+- [x] Identify ESP32-D0WD-V3 revision 3.1, 4 MiB flash, Classic Bluetooth.
+- [x] Compile, flash without full erase and verify A2DP Source initialization.
+- [x] Merge protected PR #1 using a merge commit.
 
-Corrected diagnostics: 1,068,233 bytes program, 41,888 bytes static RAM.
-Physical runtime A2DP Source initialization passed; post-init heap 152,524 bytes,
-minimum 150,564 bytes. See docs/phase1-results.md for evidence and limits.
-ESP32-A2DP 1.8.12 compile probe passes; playback remains unverified.
+## Phase 2 — hardware acceptance complete
+
+- [x] Implement pinned ESP32-A2DP Source and exact-name selection with persistent pairing.
+- [x] Confirm audible two-second 440 Hz playback with 100 ms fades, PCM cap 5%, peer volume 32/127.
+- [x] Independently validate SBC encoding and silent AVDTP/HCI delivery.
+- [x] Fix post-connect AVRCP synchronization and distinguish peer acknowledgment from local volume.
+- [x] Observe earbud case-close disconnection and automatic reconnect after removal, without pairing mode.
+- [x] Fix persistent saved-peer recovery and false connected-state inference from failed readiness ACKs.
+- [x] Keep idle media suspended; explicitly resume for audio and suspend afterward without dropping Bluetooth.
+- [x] User confirms iPhone playback while ESP32 retains its idle connection for 50 seconds.
+- [x] User USB power-cycles ESP32 while iPhone music continues; ESP32 automatically reconnects with saved pairing.
+- [x] Confirm post-power-cycle peer volume32, idle media, zero PCM frames and stable connection through uptime75s.
+- [x] User pauses iPhone; ESP32 resumes, plays the authorized 5% tone audibly, then automatically suspends.
+- [x] User confirms iPhone audio resumes after the ESP32 tone.
+- [x] Complete final ESP32 retention observation while iPhone audio resumed.
+- [x] Run bounded-tone host tests and compile application/diagnostic sketches.
+
+Repository integration is tracked in [PR #2](https://github.com/azrvus/AZRV-AirBridge/pull/2);
+protected merging requires successful CI and a merge commit.
+
+The observed silent-playback issue is resolved in the tested configuration. The
+AVRCP control-path fix is the likely cause; it was not a fully isolated receiver
+A/B experiment. The initial multipoint attempt failed and led to recovery/media
+lifecycle fixes before the successful subsequent checks. See docs/phase2-results.md
+and docs/audio-investigation.md for measurements and limits.
+
+## Phase 3 — next
+
+- [ ] Create a new feature branch after Phase 2 merges.
+- [ ] Implement Station Mode provisioning and existing-router reconnection, with no hotspot.
+- [ ] Implement authenticated local UDP PCM, session replay protection and bounded buffering.
+- [ ] Add a minimal generated-tone / WAV sender and manual-IP/mDNS hostname discovery.
+- [ ] Compile, test protocol handling and verify simultaneous Wi-Fi/Bluetooth on hardware.
+- [ ] Measure actual loss, underruns, heap and stability; latency remains unmeasured until a physical measurement.
+
+## Later phases — not implemented
+
+- [ ] macOS live system-audio capture and selectable virtual output.
+- [ ] ARM64 Linux PipeWire output and systemd service.
+- [ ] Production provisioning/storage, installation, startup and performance polish.
+
+No radio coexistence, network streaming, live desktop capture or latency success is
+claimed yet. Development firmware uploads are approved; full flash erase and unrelated
+system-wide changes still require explicit approval. No actual credentials, personal
+device identifiers or raw serial logs belong in Git.
