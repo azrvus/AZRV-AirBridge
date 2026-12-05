@@ -15,3 +15,5 @@
   persistent target, silent output and bounded test tone with host tests.
 - Investigate silent playback with silence-only SBC/AVDTP/HCI instrumentation and
   independent FFmpeg decoding; add post-connection peer-acknowledged AVRCP volume.
+- Fix multipoint preparation: persistent saved-peer retries, guarded connecting
+  state, and explicit A2DP media start/suspension instead of continuous idle silence.

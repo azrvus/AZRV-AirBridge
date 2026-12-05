@@ -130,3 +130,17 @@ SBC silence after connection: readiness ACKs can start media only for an explici
 pending tone. Idle Bluetooth connections can therefore coexist without automatically
 claiming the media channel on boot. A tone remains bounded and is followed by media
 suspension; pending requests time out rather than being replayed on reconnection.
+
+### Recovery/idle update — actual silent runtime
+
+Updated application compiled at 1,097,477 bytes program / 42,752 bytes static RAM;
+host tone-bound tests pass. Normal upload completed with verified hashes, preserving
+NVS and pairing. With iPhone Bluetooth left enabled and playback paused, the ESP32
+reconnected automatically without pairing or a start command, received peer volume
+32, and remained connected from uptime 21.836 to 71.089 seconds. Media remained
+suspended (state 0), PCM frames and pre/post sample counters remained zero, and heap
+was 135,132 bytes (minimum 127,676). No audible playback was requested.
+
+The next physical check is whether the iPhone still reports Connected after this
+recovery. Sustained simultaneous connectivity and audio switching are still pending;
+ESP32-only telemetry cannot establish the phone's connection state.
