@@ -2,7 +2,8 @@
 
 Phase 1 diagnostics passed on hardware. Phase 2 adds Bluetooth Source discovery,
 local target configuration, persistent reconnect via the pinned library and a
-bounded quiet tone. Headphone behavior remains unverified until physical testing.
+bounded quiet tone. Physical playback, reconnect, power-cycle recovery and iPhone
+multipoint switching passed the recorded Phase 2 acceptance checks.
 Clients, network transport/authentication, jitter buffering and Wi-Fi provisioning
 remain unimplemented.
 

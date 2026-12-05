@@ -12,8 +12,8 @@ macOS virtual audio output / Linux PipeWire → authenticated local UDP PCM →
 ESP32 station-mode Wi-Fi and jitter buffer → Bluetooth Classic A2DP Source → headphones.
 
 No cloud service, browser streaming, or dedicated hotspot is planned.
-Stereo 16-bit PCM and SBC are initial targets. Radio coexistence, latency, and
-multipoint behavior require physical testing; no playback capability is claimed yet.
+Stereo 16-bit PCM to SBC playback and iPhone multipoint are verified on the
+available hardware. Wi-Fi/Bluetooth coexistence and actual latency remain to be measured.
 
 ## Development status
 
