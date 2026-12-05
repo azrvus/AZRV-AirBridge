@@ -1,0 +1,12 @@
+.DS_Store
+build/
+.build/
+.local/
+.env
+.env.*
+!.env.example
+*secrets*
+!*.example
+*.log
+__pycache__/
+.venv/
