@@ -3,10 +3,10 @@
 - [x] Inspect workspace and GitHub authentication.
 - [x] Verify remote repository is empty.
 - [x] Inspect installed Arduino tooling (CLI 1.6.0, ESP32 core 4.0.0).
-- [ ] Establish and push main.
-- [ ] Identify connected ESP32 chip and Bluetooth Classic support.
-- [ ] Compile minimal hardware diagnostics.
-- [ ] Obtain approval to flash; verify runtime diagnostics.
+- [x] Establish and push main.
+- [x] Identify connected ESP32-D0WD-V3 revision 3.1 and Bluetooth Classic support.
+- [x] Compile minimal hardware diagnostics (core 4.0.0 / IDF 6.1.1).
+- [x] Obtain standing development-flash approval; verify runtime diagnostics.
 - [ ] Phase 2: A2DP Source discovery, pairing, quiet tone, persistence, multipoint.
 - [ ] Phase 3: station Wi-Fi and local audio transport.
 - [ ] Phase 4: macOS audio integration.
@@ -14,3 +14,8 @@
 - [ ] Phase 6: security, performance measurement, installation, CI, documentation.
 
 No physical playback, pairing, radio coexistence, or latency tests performed.
+
+Corrected diagnostics: 1,068,233 bytes program, 41,888 bytes static RAM.
+Physical runtime A2DP Source initialization passed; post-init heap 152,524 bytes,
+minimum 150,564 bytes. See docs/phase1-results.md for evidence and limits.
+ESP32-A2DP 1.8.12 compile probe passes; playback remains unverified.
