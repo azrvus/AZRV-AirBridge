@@ -10,3 +10,6 @@
 
 - Fix Arduino core 4 Classic memory retention and verify runtime Source initialization.
 - Configure protected main, security features and pinned firmware CI.
+
+- Begin Phase 2: pinned A2DP Source, exact-name discovery, safe NVS startup,
+  persistent target, silent output and bounded test tone with host tests.

@@ -1,0 +1,52 @@
+# Phase 2 Bluetooth Source test
+
+Phase 1 is merged as PR #1. The Phase 2 firmware is development code; pairing,
+audible playback, persistent reconnect and iPhone multipoint need physical tests.
+The original diagnostics are preserved in `firmware/diagnostics`.
+
+## Build
+
+Run `scripts/bootstrap-a2dp.sh` once to clone the pinned ESP32-A2DP revision into
+ignored project-local storage. This does not change Arduino's global libraries or
+installed core. Run `scripts/test.sh` and `scripts/compile.sh`. Both application
+and diagnostics use Arduino ESP32 core 4.0.0. Use the application build directory
+for Phase 2 upload; no full flash or NVS erase is needed.
+
+## Pairing and tone
+
+1. Open serial at 115200. New configurations boot idle with no discovery or audio.
+2. Set `target <exact Bluetooth advertised name>` in serial. The name stays in
+   device NVS, never in repository configuration. Close any other serial monitor
+   before scripted serial access. Do not publish the command or private logs.
+3. When prompted by the developer, put the headphones into pairing mode. Keep
+   headphone volume low and initially keep them off your ears.
+4. Send `start`. The library tries its saved peer up to three times, then scans;
+   discovery accepts only an exact configured name. Device names are selection
+   hints, not a cryptographic identity. Secure Simple Pairing is enabled.
+5. Confirm connection state 2 (connected) and audio state. Output is silent by
+   default. Send `tone` for two seconds of stereo 440 Hz PCM at 44.1 kHz. Samples
+   are capped at 128/32768 (about -48.16 dBFS), faded at both ends, with additional
+   library volume attenuation. `mute` requests silence on the next audio callback.
+   Digital attenuation cannot guarantee acoustic loudness across headphone models.
+6. Confirm audible tone and absence of artifacts before testing normal wear.
+7. Reset the board and confirm reconnect without pairing. Test headphone power
+   cycle and unexpected disconnect. Confirm the iPhone remains paired and usable
+   simultaneously; record observations rather than assuming multipoint behavior.
+
+A configured device automatically starts/reconnects after reboot, always silent.
+Changing target requires a board restart before the source has started. No erase
+or forget-bonds command is implemented. If NVS initialization fails, the firmware
+stops instead of invoking the library's erase-and-retry recovery.
+
+## Implemented versus verified
+
+Source/discovery/callback/reconnect APIs were inspected in the pinned upstream
+headers and implementation. The legacy PCM source path uses the stack's SBC
+encoder; this test targets its documented 44.1 kHz stereo 16-bit input. Actual
+codec behavior, pairing persistence and headphone compatibility require hardware
+observation. No Wi-Fi or hotspot is enabled by this phase. Future Wi-Fi work must
+use Station Mode with the existing router.
+
+Host tests check initial silence, sample peak, 440 Hz frequency, bounded duration,
+automatic silence after the tone and mute cancellation. They do not test the radio,
+SBC output, Bluetooth pairing, acoustic volume, or multipoint behavior.

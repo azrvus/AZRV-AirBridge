@@ -19,3 +19,13 @@ Corrected diagnostics: 1,068,233 bytes program, 41,888 bytes static RAM.
 Physical runtime A2DP Source initialization passed; post-init heap 152,524 bytes,
 minimum 150,564 bytes. See docs/phase1-results.md for evidence and limits.
 ESP32-A2DP 1.8.12 compile probe passes; playback remains unverified.
+
+## Phase 2 implementation
+
+- [x] Create feat/bluetooth-a2dp after merging verified Phase 1 through protected PR #1.
+- [x] Pin ESP32-A2DP revision in a project-local bootstrap script.
+- [x] Implement exact-name discovery, SSP and saved-peer reconnect.
+- [x] Implement silent default and bounded quiet tone; host signal tests pass.
+- [ ] Compile and flash Phase 2; verify serial idle and command handling.
+- [ ] Pair headphones and verify quiet playback with user confirmation.
+- [ ] Verify reset/reconnect, power-cycle recovery and iPhone multipoint.

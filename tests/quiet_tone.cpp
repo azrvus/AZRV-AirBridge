@@ -1,0 +1,27 @@
+#include "../firmware/airbridge/QuietTone.h"
+#include <cassert>
+#include <cstdlib>
+#include <iostream>
+int main() {
+  QuietTone tone;
+  for (int i = 0; i < 1000; ++i) assert(tone.next() == 0);
+  tone.trigger();
+  int peak = 0, crossings = 0;
+  int16_t previous = 0;
+  for (uint32_t i = 0; i < QuietTone::kFrames; ++i) {
+    const auto sample = tone.next();
+    assert(std::abs(static_cast<int>(sample)) <= 128);
+    if (sample > 0 && previous <= 0) ++crossings;
+    if (std::abs(static_cast<int>(sample)) > peak) peak = std::abs(static_cast<int>(sample));
+    previous = sample;
+  }
+  assert(peak >= 126 && crossings >= 878 && crossings <= 882);
+  for (int i = 0; i < 1000; ++i) assert(tone.next() == 0);
+  tone.trigger();
+  for (int i = 0; i < 1000; ++i) tone.next();
+  tone.mute();
+  for (int i = 0; i < 1000; ++i) assert(tone.next() == 0);
+  // A later mute cancels a pending trigger before the callback consumes it.
+  tone.trigger(); tone.mute(); assert(tone.next() == 0);
+  std::cout << "Quiet tone: silence, peak bound, frequency, duration and mute passed\n";
+}

@@ -19,9 +19,13 @@ jobs:
         run: |
           arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core install esp32:esp32@4.0.0 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+      - name: Fetch pinned A2DP dependency
+        run: ./scripts/bootstrap-a2dp.sh
+      - name: Test bounded quiet tone
+        run: ./scripts/test.sh
       - name: Compile firmware
         run: ARDUINO_CLI=arduino-cli ./scripts/compile.sh
       - name: Check shell syntax and whitespace
         run: |
-          sh -n scripts/compile.sh
+          sh -n scripts/compile.sh scripts/bootstrap-a2dp.sh scripts/test.sh
           git diff --check

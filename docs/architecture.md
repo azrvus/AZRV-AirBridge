@@ -1,7 +1,10 @@
 # Architecture and dependency evaluation
 
-Only the Phase 1 diagnostics are implemented. Clients, protocol, authentication,
-buffering, provisioning, discovery, and audio playback remain unimplemented.
+Phase 1 diagnostics passed on hardware. Phase 2 adds Bluetooth Source discovery,
+local target configuration, persistent reconnect via the pinned library and a
+bounded quiet tone. Headphone behavior remains unverified until physical testing.
+Clients, network transport/authentication, jitter buffering and Wi-Fi provisioning
+remain unimplemented.
 
 The planned path is desktop PCM → local authenticated datagrams → jitter buffer
 → A2DP Source SBC → headphones. ESP32 and computer remain router clients.

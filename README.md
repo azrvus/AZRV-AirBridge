@@ -17,9 +17,9 @@ multipoint behavior require physical testing; no playback capability is claimed 
 
 ## Development status
 
-Phase 1: chip identity verified and Arduino diagnostics compiled successfully.
-Runtime A2DP Source initialization passed on the connected board; no audio playback
-is implemented yet. See [hardware results](docs/phase1-results.md). See [PROGRESS.md](PROGRESS.md).
+Phase 1: chip identity and runtime A2DP Source initialization verified.
+Phase 2: Bluetooth Source discovery, reconnect and quiet-tone code in development;
+headphone playback is not yet verified. See [Bluetooth testing](docs/bluetooth.md). See [hardware results](docs/phase1-results.md). See [PROGRESS.md](PROGRESS.md).
 
 ## License
 
