@@ -38,3 +38,8 @@ Instrumented 1% test: actual callback peak 326 before and after gain; 175,978
 nonzero interleaved samples at each point. Negotiated SBC 44.1 kHz joint stereo,
 audio started, reported volume 32/127. Waiting for user audibility confirmation;
 no amplitude above 1% authorized. See docs/phase2-results.md.
+
+Authorized 5% faded test sent once after approved firmware update and reconnect.
+PCM peak 1637 before/after gain, 176,270 nonzero interleaved samples, volume32/127,
+SBC 44.1 kHz joint stereo. Muted; waiting for user audibility confirmation.
+No further amplitude increase authorized.

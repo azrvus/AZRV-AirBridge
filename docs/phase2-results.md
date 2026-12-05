@@ -65,3 +65,22 @@ for this update are pending; no further amplitude increase is authorized.
   cannot be inferred from these counters or the nonzero AVRCP volume alone.
 - User confirmation of audibility is pending. No further amplitude increase or
   playback test performed after this single requested tone.
+
+### Authorized 5% faded test — actual hardware
+
+The user reported no audible 1% tone, then approved a necessary firmware update
+and saved-pairing reconnect for one 5% test. The updated image compiled at
+1,095,777 bytes program / 42,728 bytes static RAM. Host tests passed for peak cap,
+100 ms fade envelopes and silence after the two-second tone. Normal upload hashes
+verified; no full erase or NVS erase performed.
+
+After reconnection, exactly one `tone5` command was sent. Runtime telemetry:
+reported volume 32/127, audio state STARTED, SBC 44.1 kHz joint stereo, generator
+and post-volume peaks both 1637/32768 (4.9957%), and both nonzero interleaved sample
+counts 176,270. Tone generation terminates automatically; explicit mute also
+acknowledged. Serial closed and no further tone or volume change performed.
+
+Audibility awaits user confirmation. If still inaudible, next investigation is
+actual SBC delivery, AVRCP volume synchronization and possible earbud wear
+detection, rather than further amplitude increases. PCM callback evidence alone
+does not establish successful SBC reception or audible headphone output.
