@@ -28,3 +28,21 @@ Exact advertised headphone name and pairing-mode confirmation requested.
 Discovery/pairing, actual PCM delivery, audible quiet tone, reset/reconnect,
 headphone power-cycle recovery and simultaneous iPhone connection remain unverified.
 PR #2 stays draft until relevant physical acceptance criteria pass.
+
+## Silent-playback investigation
+
+Headphones connected and the legacy audio callback advanced, but the user could
+not hear either initial quiet test. Those observations do not verify audible playback.
+Source inspection found an additional software-volume factor of 129/4096 at
+volume 32/127, reducing the original 128-sample peak to approximately 4 before SBC.
+The callback frame counter alone did not establish that nonzero samples survived.
+
+The development update adds pre/post-volume nonzero sample counts and peaks,
+audio state, library volume and observed codec event bytes. The `tone1` command
+uses a peak cap of 327/32768 (0.998%), with no additional PCM software gain.
+The remote Bluetooth volume is not raised to maximum. The older `tone` command
+remains available at 128/32768, now without the earlier double attenuation.
+Host tests verify the new peak cap and finite duration. A firmware upload is
+necessary because the previous image has no runtime amplitude or telemetry controls;
+it interrupts the live session but preserves NVS and saved pairing. Runtime results
+for this update are pending; no further amplitude increase is authorized.

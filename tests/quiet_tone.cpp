@@ -23,5 +23,13 @@ int main() {
   for (int i = 0; i < 1000; ++i) assert(tone.next() == 0);
   // A later mute cancels a pending trigger before the callback consumes it.
   tone.trigger(); tone.mute(); assert(tone.next() == 0);
+  tone.triggerOnePercent();
+  peak = 0;
+  for (uint32_t i = 0; i < QuietTone::kFrames; ++i) {
+    const int sample = std::abs(static_cast<int>(tone.next()));
+    assert(sample <= 327);
+    if (sample > peak) peak = sample;
+  }
+  assert(peak >= 325 && tone.next() == 0);
   std::cout << "Quiet tone: silence, peak bound, frequency, duration and mute passed\n";
 }

@@ -13,8 +13,43 @@
 
 // Upstream's default init_nvs may erase NVS after certain errors. Never do that
 // automatically on the user's board; fail closed and preserve existing storage.
+std::atomic<uint32_t> postNonzero{0};
+std::atomic<int> postPeak{0};
+std::atomic<uint32_t> preNonzero{0};
+std::atomic<int> prePeak{0};
+std::atomic<int> codecType{-1};
+std::atomic<uint32_t> codecBytes{0};
+A2DPNoVolumeControl unityPcm;
 class AirBridgeSource : public BluetoothA2DPSource {
+ public:
+  void diagnostics() {
+    Serial.printf("volume=%d/127 software_gain=unity audio_state=%d codec=%d sbc_cie=%08x pre_peak=%d pre_nonzero=%u post_peak=%d post_nonzero=%u\n",
+                  get_volume(), get_audio_state(), codecType.load(), codecBytes.load(),
+                  prePeak.load(), preNonzero.load(), postPeak.load(), postNonzero.load());
+  }
  protected:
+  int32_t get_audio_data_volume(uint8_t *data, int32_t len) override {
+    const int32_t result = BluetoothA2DPSource::get_audio_data_volume(data, len);
+    int peak = 0; uint32_t nonzero = 0;
+    for (int32_t i = 0; i + 1 < result; i += 2) {
+      int16_t sample; memcpy(&sample, data + i, sizeof(sample));
+      const int magnitude = sample < 0 ? -static_cast<int>(sample) : sample;
+      if (magnitude > peak) peak = magnitude;
+      if (sample) ++nonzero;
+    }
+    if (peak > postPeak.load()) postPeak.store(peak);
+    postNonzero.fetch_add(nonzero);
+    return result;
+  }
+  void app_a2d_callback(esp_a2d_cb_event_t event, esp_a2d_cb_param_t *param) override {
+    if (event == ESP_A2D_AUDIO_CFG_EVT) {
+      codecType.store(param->audio_cfg.mcc.type);
+      uint32_t bytes = 0;
+      memcpy(&bytes, &param->audio_cfg.mcc.cie, sizeof(bytes));
+      codecBytes.store(bytes);
+    }
+    BluetoothA2DPSource::app_a2d_callback(event, param);
+  }
   void init_nvs() override { ESP_ERROR_CHECK(nvs_flash_init()); }
 };
 AirBridgeSource source;
@@ -28,11 +63,17 @@ bool storageReady = false;
 
 int32_t audioFrames(Frame *frames, int32_t count) {
   if (!frames || count <= 0) return 0;
+  int peak = 0; uint32_t nonzero = 0;
   for (int32_t i = 0; i < count; ++i) {
     const int16_t value = testTone.next();
+    const int magnitude = value < 0 ? -static_cast<int>(value) : value;
+    if (magnitude > peak) peak = magnitude;
+    if (value) nonzero += 2;
     frames[i].channel1 = value;
     frames[i].channel2 = value;
   }
+  if (peak > prePeak.load()) prePeak.store(peak);
+  preNonzero.fetch_add(nonzero);
   pcmFrames.fetch_add(static_cast<uint32_t>(count));
   return count;
 }
@@ -66,12 +107,14 @@ void startSource() {
   source.set_on_audio_state_changed(audioChanged);
   source.set_discovery_mode_callback(discoveryChanged);
   source.set_data_callback_in_frames(audioFrames);
-  source.set_volume(32);  // Additional attenuation; PCM peak is independently capped.
+  source.set_volume_control(&unityPcm);
+  source.set_volume(32);  // Initial remote volume; PCM amplitude is independently capped.
   started = true;
   Serial.println("Starting Source: saved-peer reconnect, then exact-name discovery. Output is silent.");
   source.start();
 }
 void status() {
+  if (started) source.diagnostics();
   Serial.printf("source=%s connected=%s heap=%u minimum_heap=%u pcm_frames=%u uptime_ms=%lu\n",
                 started ? "requested" : "idle", connected.load() ? "yes" : "no",
                 ESP.getFreeHeap(), ESP.getMinFreeHeap(), pcmFrames.load(), millis());
@@ -91,6 +134,11 @@ void command(String line) {
     Serial.println("Target saved locally; use start when headphones are ready");
   } else if (line == "start") {
     startSource();
+  } else if (line == "tone1") {
+    if (!connected.load()) { Serial.println("Tone rejected: headphones not connected"); return; }
+    prePeak.store(0); postPeak.store(0); preNonzero.store(0); postNonzero.store(0);
+    testTone.triggerOnePercent();
+    Serial.println("Requested ONE 2-second 440 Hz tone, PCM peak capped at 327/32768 (0.998%)");
   } else if (line == "tone") {
     if (!connected.load()) { Serial.println("Tone rejected: headphones not connected"); return; }
     testTone.trigger();
@@ -100,7 +148,7 @@ void command(String line) {
   } else if (line == "status") {
     status();
   } else {
-    Serial.println("Commands: target <exact name> | start | status | tone | mute");
+    Serial.println("Commands: target <exact name> | start | status | tone | tone1 | mute");
   }
 }
 void setup() {

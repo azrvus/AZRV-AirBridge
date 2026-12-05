@@ -51,3 +51,13 @@ use Station Mode with the existing router.
 Host tests check initial silence, sample peak, 440 Hz frequency, bounded duration,
 automatic silence after the tone and mute cancellation. They do not test the radio,
 SBC output, Bluetooth pairing, acoustic volume, or multipoint behavior.
+
+### Instrumented quiet-playback investigation
+
+`tone1` requests one two-second 440 Hz tone capped at 327/32768 (0.998%) PCM.
+`status` reports generator and post-volume peaks/nonzero sample counts, audio state,
+library volume and codec-event data. A unity PCM volume controller avoids the
+library's exponential software attenuation; headphone volume remains separate.
+The earlier instructions describing additional software attenuation apply to the
+first test image only. Do not increase above 1% without the user's confirmation.
+A codec value of -1 means no negotiated-format event was observed, not a known format.
