@@ -19,7 +19,8 @@ multipoint behavior require physical testing; no playback capability is claimed 
 
 Phase 1: chip identity and runtime A2DP Source initialization verified.
 Phase 2: Bluetooth Source discovery, reconnect and quiet-tone code in development;
-headphone media remains inaudible in user tests and is under investigation.
+headphone test-tone playback is confirmed audible after the AVRCP synchronization
+fix. Headphone power-cycle recovery and iPhone multipoint tests remain pending.
 See [pipeline findings](docs/audio-investigation.md). See [Bluetooth testing](docs/bluetooth.md). See [hardware results](docs/phase1-results.md). See [PROGRESS.md](PROGRESS.md).
 
 ## License

@@ -30,7 +30,7 @@ ESP32-A2DP 1.8.12 compile probe passes; playback remains unverified.
 - [x] Implement silent default and bounded quiet tone; host signal tests pass.
 - [x] Compile and flash Phase 2; verify serial idle and disconnected-command rejection.
 - [x] Pair headphones and observe connected/started media states.
-- [ ] Confirm audible media playback with the user.
+- [x] Confirm audible media playback after the AVRCP synchronization fix (one authorized 5% faded tone).
 - [ ] Verify reset/reconnect, power-cycle recovery and iPhone multipoint.
 
 Phase 2 board smoke test: idle heap 232,440 bytes, minimum 225,220 bytes;
@@ -67,3 +67,8 @@ User reports normal known iPhone audio, with usual near-mute at one bar and audi
 at two bars; user believes there is no in-ear sensor. Receiver general playback is
 working. ESP32 audibility after the AVRCP synchronization fix remains untested;
 no additional audible test or amplitude escalation performed.
+
+Controlled post-fix test: connected/STARTED, confirmed peer volume 32, unchanged
+5% cap and matching sample counters; user confirmed hearing the tone. Observed
+silent-playback failure is resolved in this configuration. Headphone power-cycle
+and iPhone multipoint tests remain pending; no additional playback initiated.

@@ -167,3 +167,22 @@ completion. AVRCP synchronization is fixed and peer-confirmed; whether that fixe
 audibility remains untested. The remaining next step is a controlled receiver-side
 comparison after synchronization, not another automatic 440 Hz/amplitude escalation.
 Do not mark audible playback accepted or merge PR #2 on the present evidence.
+
+## Controlled post-fix audible result
+
+The user authorized one post-fix replay and reconnected the ESP32 with iPhone
+Bluetooth disabled. Without resetting, flashing, issuing start, or re-pairing,
+serial status showed connected=yes, STARTED media, and separately confirmed peer
+volume 32/127. Exactly one two-second 440 Hz tone at the existing 5% cap with
+100 ms fades was requested, followed by acknowledged mute.
+
+Measured generator/post-volume peaks were both 1637/32768; nonzero interleaved
+sample counts were both 176,270. Codec remained SBC 44.1 kHz joint stereo.
+The user explicitly confirmed: "Yes, I heard it".
+
+This resolves the observed silent-playback failure in the post-fix configuration.
+The evidence supports the AVRCP playback-control/synchronization fault as the
+likely cause; it does not isolate every receiver state change as a strict A/B
+experiment. No core downgrade, amplitude above 5%, or custom encoder was needed.
+No further audible test was initiated. Headphone power-cycle recovery and iPhone
+multipoint acceptance remain separate, pending physical tests.

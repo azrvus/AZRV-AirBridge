@@ -84,3 +84,15 @@ Audibility awaits user confirmation. If still inaudible, next investigation is
 actual SBC delivery, AVRCP volume synchronization and possible earbud wear
 detection, rather than further amplitude increases. PCM callback evidence alone
 does not establish successful SBC reception or audible headphone output.
+
+### Controlled post-fix playback — user confirmed audible
+
+After automatic saved-pairing reconnection (no new start/pair command), status
+confirmed connected=yes, STARTED media, peer-acknowledged volume 32/127 and SBC
+44.1 kHz joint stereo. One two-second 440 Hz tone with 100 ms fades at the existing
+5% cap produced matching pre/post peaks of 1637 and 176,270 nonzero interleaved
+samples. Mute acknowledged. The user confirmed hearing the tone.
+
+This is the first confirmed audible AirBridge media playback. No higher amplitude
+or additional audible test was used. The remaining physical gates are headphone
+power-cycle recovery and simultaneous iPhone multipoint behavior.
