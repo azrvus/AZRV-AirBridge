@@ -72,3 +72,17 @@ Controlled post-fix test: connected/STARTED, confirmed peer volume 32, unchanged
 5% cap and matching sample counters; user confirmed hearing the tone. Observed
 silent-playback failure is resolved in this configuration. Headphone power-cycle
 and iPhone multipoint tests remain pending; no additional playback initiated.
+
+## Phase 2 acceptance continuation
+
+- [x] Earbud case-close: observe disconnection and stopped PCM counter.
+- [x] Earbud removal without pairing mode: observe automatic saved-pair reconnect, peer volume32 and media ready.
+- [x] User reports iPhone connected and hears iPhone music.
+- [ ] Sustained simultaneous iPhone/ESP32 connection and switch back to ESP32.
+- [ ] ESP32 USB power-cycle recovery while iPhone stays connected.
+
+Initial sustained multipoint attempt exposed loss of the ESP32 connection and no
+recovery after phone playback paused. Corrections in progress: persistent rate-limited
+saved-peer retries, guarding false connected-state inference from failed media ACKs,
+and explicit media start/idle suspension so a permanent silence stream does not
+occupy the headphones' media channel. No new pairing or amplitude change requested.

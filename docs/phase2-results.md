@@ -96,3 +96,37 @@ samples. Mute acknowledged. The user confirmed hearing the tone.
 This is the first confirmed audible AirBridge media playback. No higher amplitude
 or additional audible test was used. The remaining physical gates are headphone
 power-cycle recovery and simultaneous iPhone multipoint behavior.
+
+### Remaining acceptance tests — first run
+
+- User closed the case with both earbuds; media suspended, the ESP32 disconnected,
+  and its PCM counter stopped.
+- User removed earbuds without entering pairing mode, with both Mac and iPhone
+  Bluetooth disabled. ESP32 reconnected automatically, obtained peer volume 32,
+  reached STARTED and resumed PCM callbacks.
+- User enabled iPhone Bluetooth and reported Connected while ESP32 status also
+  showed connected=yes. User then confirmed hearing iPhone music.
+- Sustained multipoint did not pass: ESP32 disconnected during this step and did
+  not recover after iPhone audio was paused. No new pairing was requested.
+
+Source review identified two limitations to address before continuing: the library
+exhausts saved-peer retries and falls back to inquiry (paired earbuds may not be
+inquiry-discoverable), and application mute left a continuously STARTED silent
+A2DP stream. The update keeps a rate-limited saved-peer retry path and suspends
+idle media without disconnecting the Bluetooth link. Tone requests resume media,
+wait for STARTED, then generate the existing bounded tone and re-suspend afterward.
+Compilation/runtime validation of this update is tracked below; multipoint remains
+open until repeated physical acceptance passes.
+
+### Multipoint recovery corrections
+
+The pinned library's connecting-state handler also promoted its internal state to
+CONNECTED on any media-control ACK, even a failed readiness check. The application
+now ignores that inference until its actual A2DP connection state is CONNECTED,
+allowing connecting timeouts and saved-peer retries to continue.
+
+The application owns media startup instead of inheriting automatic continuous
+SBC silence after connection: readiness ACKs can start media only for an explicit
+pending tone. Idle Bluetooth connections can therefore coexist without automatically
+claiming the media channel on boot. A tone remains bounded and is followed by media
+suspension; pending requests time out rather than being replayed on reconnection.

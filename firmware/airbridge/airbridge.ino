@@ -17,6 +17,8 @@ std::atomic<uint32_t> postNonzero{0};
 std::atomic<int> postPeak{0};
 std::atomic<uint32_t> preNonzero{0};
 std::atomic<int> prePeak{0};
+std::atomic<int> pendingTone{0};
+std::atomic<uint32_t> pendingToneSince{0}, suspendDeadline{0};
 std::atomic<int> confirmedPeerVolume{-1};
 std::atomic<bool> avrcConnected{false};
 std::atomic<uint32_t> connectedSince{0};
@@ -31,6 +33,51 @@ class AirBridgeSource : public BluetoothA2DPSource {
                   prePeak.load(), preNonzero.load(), postPeak.load(), postNonzero.load());
   }
  protected:
+  bool mediaStartRequested_ = false;
+  void bt_app_av_media_proc(uint16_t event, void *param) override {
+    // The upstream default auto-starts a continuous stream after connection.
+    // Own media requests here so idle/reboot never takes the phone's audio slot.
+    if (event != ESP_A2D_MEDIA_CTRL_ACK_EVT || !param) return;
+    const auto *ack = static_cast<esp_a2d_cb_param_t*>(param);
+    if (ack->media_ctrl_stat.cmd == ESP_A2D_MEDIA_CTRL_START) mediaStartRequested_ = false;
+    if (ack->media_ctrl_stat.cmd == ESP_A2D_MEDIA_CTRL_CHECK_SRC_RDY &&
+        ack->media_ctrl_stat.status == ESP_A2D_MEDIA_CTRL_ACK_SUCCESS &&
+        pendingTone.load() && !mediaStartRequested_) {
+      mediaStartRequested_ = true;
+      const esp_err_t result = esp_a2d_media_ctrl(ESP_A2D_MEDIA_CTRL_START);
+      if (result != ESP_OK) mediaStartRequested_ = false;
+      Serial.printf("Requested media start: %s\n",esp_err_to_name(result));
+    }
+  }
+  uint32_t lastSavedPeerRetry_ = 0;
+  void bt_app_av_state_unconnected_hdlr(uint16_t event, void *param) override {
+    mediaStartRequested_ = false;
+    if (is_autoreconnect_allowed && has_last_connection()) {
+      // A bonded peer need not advertise inquiry/discovery after a power cycle.
+      // Keep paging the saved peer, at most once per 30 s, without clearing NVS.
+      const uint32_t now = millis();
+      if (now - lastSavedPeerRetry_ >= 30000) {
+        lastSavedPeerRetry_ = now;
+        const bool accepted = connect_to(last_connection);
+        Serial.printf("Saved-peer retry: %s\n",accepted ? "requested" : "not accepted");
+      }
+      return;
+    }
+    BluetoothA2DPSource::bt_app_av_state_unconnected_hdlr(event,param);
+  }
+  void bt_app_av_state_connecting_hdlr(uint16_t event, void *param) override {
+    // Upstream treats any media ACK while connecting as evidence of connection,
+    // including CHECK_SRC_RDY failure. Keep retries alive until a real link exists.
+    if ((event == ESP_A2D_MEDIA_CTRL_ACK_EVT || event == ESP_A2D_AUDIO_STATE_EVT ||
+         event == ESP_A2D_AUDIO_CFG_EVT) &&
+        get_connection_state() != ESP_A2D_CONNECTION_STATE_CONNECTED) return;
+    BluetoothA2DPSource::bt_app_av_state_connecting_hdlr(event,param);
+  }
+  void app_gap_callback(esp_bt_gap_cb_event_t event, esp_bt_gap_cb_param_t *param) override {
+    if (event == ESP_BT_GAP_ACL_DISCONN_CMPL_STAT_EVT)
+      Serial.printf("ACL disconnect status: %d\n",param->acl_disconn_cmpl_stat.reason);
+    BluetoothA2DPSource::app_gap_callback(event,param);
+  }
   void app_rc_ct_callback(esp_avrc_ct_cb_event_t event, esp_avrc_ct_cb_param_t *param) override {
     if (event == ESP_AVRC_CT_CONNECTION_STATE_EVT) avrcConnected.store(param->conn_stat.connected);
     if (event == ESP_AVRC_CT_SET_ABSOLUTE_VOLUME_RSP_EVT) {
@@ -57,6 +104,8 @@ class AirBridgeSource : public BluetoothA2DPSource {
     return result;
   }
   void app_a2d_callback(esp_a2d_cb_event_t event, esp_a2d_cb_param_t *param) override {
+    if (event == ESP_A2D_CONNECTION_STATE_EVT && param->conn_stat.state == ESP_A2D_CONNECTION_STATE_DISCONNECTED)
+      Serial.printf("A2DP disconnect reason: %d\n",param->conn_stat.disc_rsn);
     if (event == ESP_A2D_AUDIO_CFG_EVT) {
       codecType.store(param->audio_cfg.mcc.type);
       uint32_t bytes = 0;
@@ -103,9 +152,11 @@ void connectionChanged(esp_a2d_connection_state_t state, void *) {
   connectedSince.store(connected.load() ? millis() : 0);
   confirmedPeerVolume.store(-1);
   testTone.mute();  // Reconnects never resume a previous audible test.
+  pendingTone.store(0); suspendDeadline.store(0);
   Serial.printf("Connection state: %d (connected=%s)\n", state, connected.load() ? "yes" : "no");
 }
 void audioChanged(esp_a2d_audio_state_t state, void *) {
+  suspendDeadline.store(state == ESP_A2D_AUDIO_STATE_STARTED ? millis()+1500 : 0);
   Serial.printf("Audio state: %d\n", state);
 }
 void remoteControl(uint8_t key, bool released) {
@@ -142,10 +193,6 @@ void status() {
 }
 void command(String line) {
   line.trim();
-  if ((line == "tone" || line == "tone1" || line == "tone5") &&
-      (confirmedPeerVolume.load() != 32 || source.get_audio_state() != ESP_A2D_AUDIO_STATE_STARTED)) {
-    Serial.println("Tone rejected: require peer-acknowledged volume 32/127 and started media"); return;
-  }
   if (line.startsWith("target ")) {
     if (started) { Serial.println("Restart board before changing target"); return; }
     String candidate = line.substring(7); candidate.trim();
@@ -159,23 +206,23 @@ void command(String line) {
     Serial.println("Target saved locally; use start when headphones are ready");
   } else if (line == "start") {
     startSource();
-  } else if (line == "tone5") {
-    if (!connected.load()) { Serial.println("Tone rejected: headphones not connected"); return; }
-    if (source.get_volume() != 32) { Serial.println("Tone rejected: reported volume must be 32/127"); return; }
-    prePeak.store(0); postPeak.store(0); preNonzero.store(0); postNonzero.store(0);
-    testTone.triggerFivePercent();
-    Serial.println("Requested ONE 2-second 440 Hz tone, PCM cap 1638/32768 (4.999%), 100 ms fades");
-  } else if (line == "tone1") {
-    if (!connected.load()) { Serial.println("Tone rejected: headphones not connected"); return; }
-    prePeak.store(0); postPeak.store(0); preNonzero.store(0); postNonzero.store(0);
-    testTone.triggerOnePercent();
-    Serial.println("Requested ONE 2-second 440 Hz tone, PCM peak capped at 327/32768 (0.998%)");
-  } else if (line == "tone") {
-    if (!connected.load()) { Serial.println("Tone rejected: headphones not connected"); return; }
-    testTone.trigger();
-    Serial.println("Requested 2-second 440 Hz tone, PCM peak -48.16 dBFS; mute stops it");
+  } else if (line == "tone" || line == "tone1" || line == "tone5") {
+    if (!connected.load() || confirmedPeerVolume.load() != 32) {
+      Serial.println("Tone rejected: require connection and peer-acknowledged volume 32/127"); return;
+    }
+    if (pendingTone.load()) { Serial.println("Tone request already pending"); return; }
+    pendingTone.store(line == "tone5" ? 5 : (line == "tone1" ? 1 : 39));
+    pendingToneSince.store(millis()); suspendDeadline.store(0);
+    if (source.get_audio_state() != ESP_A2D_AUDIO_STATE_STARTED) {
+      const esp_err_t result = esp_a2d_media_ctrl(ESP_A2D_MEDIA_CTRL_CHECK_SRC_RDY);
+      Serial.printf("Check media readiness for requested tone: %s\n",esp_err_to_name(result));
+      if (result != ESP_OK) pendingTone.store(0);
+    }
   } else if (line == "mute") {
-    testTone.mute(); Serial.println("Muted");
+    pendingTone.store(0); testTone.mute(); suspendDeadline.store(0);
+    if (connected.load() && source.get_audio_state() == ESP_A2D_AUDIO_STATE_STARTED)
+      Serial.printf("Idle media suspend: %s\n",esp_err_to_name(esp_a2d_media_ctrl(ESP_A2D_MEDIA_CTRL_SUSPEND)));
+    Serial.println("Muted");
   } else if (line == "status") {
     status();
   } else {
@@ -208,6 +255,26 @@ void loop() {
     const esp_err_t result=esp_avrc_ct_send_set_absolute_volume_cmd(3,32);
     Serial.printf("Post-connect volume synchronization: %s\n",esp_err_to_name(result));
     volumeSyncSent = true;
+  }
+  if (pendingTone.load() && connected.load() && confirmedPeerVolume.load() == 32 &&
+      source.get_audio_state() == ESP_A2D_AUDIO_STATE_STARTED) {
+    const int level = pendingTone.exchange(0);
+    prePeak.store(0); postPeak.store(0); preNonzero.store(0); postNonzero.store(0);
+    if (level == 5) testTone.triggerFivePercent();
+    else if (level == 1) testTone.triggerOnePercent();
+    else testTone.trigger();
+    suspendDeadline.store(millis()+2500);
+    Serial.printf("Tone started: level=%d two-second 440 Hz bounded PCM; automatic media suspend follows\n",level);
+  }
+  if (pendingTone.load() && millis()-pendingToneSince.load() > 30000) {
+    pendingTone.store(0); testTone.mute();
+    Serial.println("Tone cancelled: media resume timeout");
+  }
+  const uint32_t deadline = suspendDeadline.load();
+  if (!pendingTone.load() && deadline && static_cast<int32_t>(millis()-deadline) >= 0) {
+    suspendDeadline.store(0);
+    if (connected.load() && source.get_audio_state() == ESP_A2D_AUDIO_STATE_STARTED)
+      Serial.printf("Idle media suspend: %s\n",esp_err_to_name(esp_a2d_media_ctrl(ESP_A2D_MEDIA_CTRL_SUSPEND)));
   }
   static char line[96];
   static size_t used = 0;

@@ -71,3 +71,23 @@ and the library reports volume 32/127. No higher amplitude command is provided.
 The user explicitly approved the necessary firmware update/reconnection. If this
 is inaudible, investigate SBC delivery, AVRCP synchronization and potential wear
 detection before proposing any further amplitude increase. Await user confirmation.
+
+### Idle media and reconnect recovery
+
+Application silence now releases A2DP media with SUSPEND while preserving the
+Bluetooth connection. A tone request resumes media and waits for STARTED before
+generating samples, then suspends again after the bounded tone and drain margin.
+`mute` also requests media suspension. Therefore audio_state=0 with connected=yes
+is normal idle operation, not a pairing failure. New tone scripts must check
+connection and peer-acknowledged volume, and allow media to resume asynchronously.
+
+For a saved peer, the application overrides the library's unconnected-state handler
+to keep paging that peer at most once per 30 seconds instead of exhausting retries
+and requiring inquiry discovery. This uses protected virtual APIs inspected in the
+pinned library; no global dependency modification or bond erasure is performed.
+
+The application also prevents failed readiness ACKs from falsely moving the
+library's internal connecting state to connected. It does not automatically start
+media on Bluetooth reconnection; a genuine connected idle link may have no PCM
+callback activity until a tone is explicitly requested. Media readiness polling
+alone does not claim the receiver's audio slot.
