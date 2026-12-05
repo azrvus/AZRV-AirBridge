@@ -83,6 +83,7 @@ void setup() {
   source.set_auto_reconnect(true,3); source.set_ssp_enabled(true);
   source.set_local_name("AZRV AirBridge"); source.set_ssid_callback(selectTarget);
   source.set_on_connection_state_changed(connection);
+  source.set_avrc_passthru_command_callback([](uint8_t key,bool released) { Serial.printf("PEER_MEDIA_KEY=%u released=%d\n",key,released); });
   source.set_data_callback_in_frames(silence); source.set_volume(32);
   source.start();
 }

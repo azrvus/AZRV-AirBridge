@@ -73,3 +73,53 @@ initialization, send encoded bytes only over serial, and independently decode th
 This tests the installed encoder without transmitting nonzero audio. Diagnostic-only
 encoder ABI is mirrored from the exact upstream header, with compile-time layout
 checks. No core downgrade or native ESP-IDF migration has been justified so far.
+
+## Offline nonzero encoder result
+
+The installed SBC encoder encoded 128 frames from a 327-peak 440 Hz stereo PCM
+sequence before Bluetooth started. The bytes were captured only over serial.
+`analyze-sbc-capture.py` recovered all 128 unique 105-byte frames and decoded them
+with FFmpeg: 16,384 stereo PCM frames, 44.1 kHz, frequency 440.015754 Hz, peak 328,
+RMS 230.1424, maximum channel difference 2. Minor reconstruction overshoot is a
+lossy-codec effect; this signal was never transmitted. Encoded Bluetooth silence
+again decoded to all-zero PCM. This verifies the installed encoder ABI/format and
+rules out an encoder that simply converts all input to silence.
+
+The minimal firmware removes QuietTone, custom gain and application command parsing
+from the live Bluetooth path. Its packet flow is healthy. Earlier application PCM
+observations and host tone tests agree with the official callback contract. There
+is no evidence requiring a core downgrade, new audio framework or hardware change.
+A short silent trace does not establish long-run coexistence performance.
+
+## Playback control changes
+
+The application now explicitly sends AVRCP absolute volume 32 after connection,
+records peer responses separately from its local volume, and rejects tone commands
+until peer volume 32 and STARTED media are observed. This fixes a definite control
+and diagnostic gap; the old earbud-side volume is unknown, so it is not yet proven
+to be the sole cause of inaudibility.
+
+The library initializes its AVRCP target only when a passthrough callback is set.
+Earlier target-event silence therefore could not rule out receiver media commands.
+A passive callback is now enabled in both diagnostic and application firmware.
+No audible playback is initiated by this change.
+
+## Wear detection and remaining limits
+
+The [manufacturer product specifications](https://www.baseus.com/products/bass-bp1-pro-in-ear-tws-earbuds)
+confirm SBC support; no positive confirmation of in-ear detection was found in the
+primary material reviewed. Do not infer that wear detection is either present or
+absent. Internal earbud gating, fit/acoustic audibility and peer decoder behavior
+cannot be determined from ESP32 PCM counters or controller packet completions.
+The user has so far described desk/near-ear tests, not a fitted, known-good playback
+comparison. That receiver-side comparison is the next useful physical test after
+volume synchronization, rather than another amplitude increase.
+
+## Reproduce without playing sound
+
+- Build: `scripts/compile-pipeline-diagnostics.sh` (installed core 4.0.0 / IDF 6.1.1).
+- Flash the pipeline diagnostic using normal upload, preserving NVS.
+- Capture serial privately from reset for at least 48 seconds; keep all raw logs ignored.
+- Run `python3 scripts/analyze-sbc-capture.py <local-capture>` for the offline signal.
+- Add `--kind silence` for the radio-bound silent sample. FFmpeg must already be available.
+- Neither analysis command plays audio. Keep SBC/PCM artifacts in ignored `.local`.

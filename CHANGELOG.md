@@ -13,3 +13,5 @@
 
 - Begin Phase 2: pinned A2DP Source, exact-name discovery, safe NVS startup,
   persistent target, silent output and bounded test tone with host tests.
+- Investigate silent playback with silence-only SBC/AVDTP/HCI instrumentation and
+  independent FFmpeg decoding; add post-connection peer-acknowledged AVRCP volume.

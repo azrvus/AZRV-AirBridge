@@ -17,17 +17,32 @@ std::atomic<uint32_t> postNonzero{0};
 std::atomic<int> postPeak{0};
 std::atomic<uint32_t> preNonzero{0};
 std::atomic<int> prePeak{0};
+std::atomic<int> confirmedPeerVolume{-1};
+std::atomic<bool> avrcConnected{false};
+std::atomic<uint32_t> connectedSince{0};
 std::atomic<int> codecType{-1};
 std::atomic<uint32_t> codecBytes{0};
 A2DPNoVolumeControl unityPcm;
 class AirBridgeSource : public BluetoothA2DPSource {
  public:
   void diagnostics() {
-    Serial.printf("volume=%d/127 software_gain=unity audio_state=%d codec=%d sbc_cie=%08x pre_peak=%d pre_nonzero=%u post_peak=%d post_nonzero=%u\n",
-                  get_volume(), get_audio_state(), codecType.load(), codecBytes.load(),
+    Serial.printf("volume=%d/127 peer_volume=%d software_gain=unity audio_state=%d codec=%d sbc_cie=%08x pre_peak=%d pre_nonzero=%u post_peak=%d post_nonzero=%u\n",
+                  get_volume(), confirmedPeerVolume.load(), get_audio_state(), codecType.load(), codecBytes.load(),
                   prePeak.load(), preNonzero.load(), postPeak.load(), postNonzero.load());
   }
  protected:
+  void app_rc_ct_callback(esp_avrc_ct_cb_event_t event, esp_avrc_ct_cb_param_t *param) override {
+    if (event == ESP_AVRC_CT_CONNECTION_STATE_EVT) avrcConnected.store(param->conn_stat.connected);
+    if (event == ESP_AVRC_CT_SET_ABSOLUTE_VOLUME_RSP_EVT) {
+      confirmedPeerVolume.store(param->set_volume_rsp.volume);
+      Serial.printf("Peer acknowledged volume: %u/127\n",param->set_volume_rsp.volume);
+    }
+    if (event == ESP_AVRC_CT_CHANGE_NOTIFY_EVT && param->change_ntf.event_id == ESP_AVRC_RN_VOLUME_CHANGE) {
+      confirmedPeerVolume.store(param->change_ntf.event_parameter.volume);
+      Serial.printf("Peer volume notification: %u/127\n",param->change_ntf.event_parameter.volume);
+    }
+    BluetoothA2DPSource::app_rc_ct_callback(event,param);
+  }
   int32_t get_audio_data_volume(uint8_t *data, int32_t len) override {
     const int32_t result = BluetoothA2DPSource::get_audio_data_volume(data, len);
     int peak = 0; uint32_t nonzero = 0;
@@ -85,11 +100,16 @@ bool selectDevice(const char *name, esp_bd_addr_t, int) {
 }
 void connectionChanged(esp_a2d_connection_state_t state, void *) {
   connected.store(state == ESP_A2D_CONNECTION_STATE_CONNECTED);
+  connectedSince.store(connected.load() ? millis() : 0);
+  confirmedPeerVolume.store(-1);
   testTone.mute();  // Reconnects never resume a previous audible test.
   Serial.printf("Connection state: %d (connected=%s)\n", state, connected.load() ? "yes" : "no");
 }
 void audioChanged(esp_a2d_audio_state_t state, void *) {
   Serial.printf("Audio state: %d\n", state);
+}
+void remoteControl(uint8_t key, bool released) {
+  Serial.printf("Peer media control: key=%u released=%d\n",key,released);
 }
 void discoveryChanged(esp_bt_gap_discovery_state_t state) {
   Serial.printf("Discovery state: %d\n", state);
@@ -104,6 +124,7 @@ void startSource() {
   source.set_auto_reconnect(true, 3);
   source.set_ssid_callback(selectDevice);
   source.set_on_connection_state_changed(connectionChanged);
+  source.set_avrc_passthru_command_callback(remoteControl);
   source.set_on_audio_state_changed(audioChanged);
   source.set_discovery_mode_callback(discoveryChanged);
   source.set_data_callback_in_frames(audioFrames);
@@ -121,6 +142,10 @@ void status() {
 }
 void command(String line) {
   line.trim();
+  if ((line == "tone" || line == "tone1" || line == "tone5") &&
+      (confirmedPeerVolume.load() != 32 || source.get_audio_state() != ESP_A2D_AUDIO_STATE_STARTED)) {
+    Serial.println("Tone rejected: require peer-acknowledged volume 32/127 and started media"); return;
+  }
   if (line.startsWith("target ")) {
     if (started) { Serial.println("Restart board before changing target"); return; }
     String candidate = line.substring(7); candidate.trim();
@@ -176,6 +201,14 @@ void setup() {
   else startSource();
 }
 void loop() {
+  static bool volumeSyncSent = false;
+  if (!connected.load()) volumeSyncSent = false;
+  if (!volumeSyncSent && connected.load() && avrcConnected.load() &&
+      millis()-connectedSince.load() >= 3000) {
+    const esp_err_t result=esp_avrc_ct_send_set_absolute_volume_cmd(3,32);
+    Serial.printf("Post-connect volume synchronization: %s\n",esp_err_to_name(result));
+    volumeSyncSent = true;
+  }
   static char line[96];
   static size_t used = 0;
   static bool overflow = false;
