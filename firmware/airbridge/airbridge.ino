@@ -3,6 +3,8 @@
 #include <esp_chip_info.h>
 #include <esp_system.h>
 #include <esp_bt.h>
+#include <esp32-hal-alloc-bt-classic-mem.h>
+#include <esp32-hal-bt.h>
 #include <esp_bt_main.h>
 #include <esp_a2dp_api.h>
 #include <sdkconfig.h>
@@ -33,9 +35,13 @@ void setup() {
     Serial.println("FAIL: Classic Bluetooth unavailable");
     return;
   }
-  esp_bt_controller_config_t config = BT_CONTROLLER_INIT_CONFIG_DEFAULT();
-  if (!check("controller init", esp_bt_controller_init(&config))) return;
-  if (!check("controller enable", esp_bt_controller_enable(ESP_BT_MODE_CLASSIC_BT))) return;
+  // Core 4 retains Classic memory via the marker above; its HAL configures
+  // matching init/enable modes and releases only the unused BLE memory.
+  if (!btStartMode(BT_MODE_CLASSIC_BT)) {
+    Serial.println("FAIL: Classic controller start");
+    return;
+  }
+  Serial.printf("controller enabled: %s\n", btStarted() ? "yes" : "no");
   if (!check("Bluedroid init", esp_bluedroid_init())) return;
   if (!check("Bluedroid enable", esp_bluedroid_enable())) return;
   if (!check("A2DP callback", esp_a2d_register_callback(a2dpEvent))) return;
