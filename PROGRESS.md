@@ -24,8 +24,8 @@
 - [x] Complete final ESP32 retention observation while iPhone audio resumed.
 - [x] Run bounded-tone host tests and compile application/diagnostic sketches.
 
-Repository integration is tracked in [PR #2](https://github.com/azrvus/AZRV-AirBridge/pull/2);
-protected merging requires successful CI and a merge commit.
+Phase 2 merged through protected [PR #2](https://github.com/azrvus/AZRV-AirBridge/pull/2)
+with a merge commit after all required CI checks passed.
 
 The observed silent-playback issue is resolved in the tested configuration. The
 AVRCP control-path fix is the likely cause; it was not a fully isolated receiver
@@ -33,9 +33,10 @@ A/B experiment. The initial multipoint attempt failed and led to recovery/media
 lifecycle fixes before the successful subsequent checks. See docs/phase2-results.md
 and docs/audio-investigation.md for measurements and limits.
 
-## Phase 3 — next
+## Phase 3 — in development
 
-- [ ] Create a new feature branch after Phase 2 merges.
+- [x] Create feat/network-audio-streaming after Phase 2 merges.
+- [x] Define authenticated packet layout and session-key derivation; host parser/authentication tests pass.
 - [ ] Implement Station Mode provisioning and existing-router reconnection, with no hotspot.
 - [ ] Implement authenticated local UDP PCM, session replay protection and bounded buffering.
 - [ ] Add a minimal generated-tone / WAV sender and manual-IP/mDNS hostname discovery.
