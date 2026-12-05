@@ -2,7 +2,8 @@
 
 Phase 1 is merged as PR #1. The Phase 2 firmware is development code; pairing,
 audible playback, persistent reconnect and iPhone multipoint need physical tests.
-The original diagnostics are preserved in `firmware/diagnostics`.
+Compilation, upload and silent-idle smoke checks passed; see
+[Phase 2 results](phase2-results.md). The original diagnostics are preserved in `firmware/diagnostics`.
 
 ## Build
 

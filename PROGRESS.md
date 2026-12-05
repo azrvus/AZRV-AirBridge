@@ -26,6 +26,10 @@ ESP32-A2DP 1.8.12 compile probe passes; playback remains unverified.
 - [x] Pin ESP32-A2DP revision in a project-local bootstrap script.
 - [x] Implement exact-name discovery, SSP and saved-peer reconnect.
 - [x] Implement silent default and bounded quiet tone; host signal tests pass.
-- [ ] Compile and flash Phase 2; verify serial idle and command handling.
+- [x] Compile and flash Phase 2; verify serial idle and disconnected-command rejection.
 - [ ] Pair headphones and verify quiet playback with user confirmation.
 - [ ] Verify reset/reconnect, power-cycle recovery and iPhone multipoint.
+
+Phase 2 board smoke test: idle heap 232,440 bytes, minimum 225,220 bytes;
+no PCM frames generated. See docs/phase2-results.md. Waiting for exact headphone
+name and pairing-mode confirmation before discovery and audio tests.
