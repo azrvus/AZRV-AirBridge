@@ -6,6 +6,7 @@
 #include <nvs_flash.h>
 #include <esp_timer.h>
 #include "PacketHooks.h"
+#include "OfflineEncoder.h"
 
 std::atomic<uint32_t> callbacks{0}, callbackFrames{0}, maxCallbackUs{0}, maxGapUs{0};
 std::atomic<uint32_t> minFrames{UINT32_MAX}, maxFrames{0};
@@ -77,6 +78,8 @@ void setup() {
   Preferences config; if (!config.begin("airbridge",true)) return;
   target=config.getString("target",""); config.end();
   if (target.isEmpty()) { Serial.println("NO_SAVED_TARGET"); return; }
+  offlineEncoderTest();
+  encodedCalls.store(0);
   source.set_auto_reconnect(true,3); source.set_ssp_enabled(true);
   source.set_local_name("AZRV AirBridge"); source.set_ssid_callback(selectTarget);
   source.set_on_connection_state_changed(connection);

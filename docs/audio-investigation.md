@@ -45,3 +45,31 @@ A short encoded-silence sample is printed for independent decoder validation.
 
 Build with `scripts/compile-pipeline-diagnostics.sh`. No global library/core changes
 are required. Runtime results and final root-cause assessment are pending.
+
+## First silent hardware trace
+
+At uptime 46.046 s: 8,329 callbacks/encoder invocations, each requesting 128 stereo
+frames (512 PCM bytes); 1,612 AVDTP packets, zero submission errors, 1,612 classified
+outgoing HCI/RTP/SBC packets, zero sequence gaps. Controller completed-packet count
+1,658 includes signaling. In the steady interval 24.024–46.046 s the callback rate
+is approximately 44.1 kframes/s. Maximum callback execution 46 us; maximum gap
+27.053 ms, consistent with batched feeding rather than one evenly spaced callback
+per SBC frame. Heap remained about 134.5 KB after startup (short allocation dips).
+
+Media readiness first returned failure before a later ready/start success, followed
+by STARTED with no observed suspend. This is a startup transition, not a sustained
+media failure. Negotiated codec: SBC 44.1 kHz joint stereo, 16 blocks, 8 subbands,
+bitpool 46. Two captured 105-byte SBC frames independently decoded with installed
+FFmpeg to 512 signed 16-bit samples, all zero: valid encoded silence.
+
+AVRCP capabilities included volume-change notifications (0x2000), but no volume
+notification was observed. Before explicit synchronization peer volume was unknown
+(-1). The explicit post-connection command received PEER_VOLUME_RESPONSE=32.
+Thus local volume alone was an insufficient earlier check. This is a plausible
+playback-control fault, not proof that the earlier earbud volume was zero.
+
+Next self-test: encode a bounded nonzero 440 Hz PCM sequence before Bluetooth
+initialization, send encoded bytes only over serial, and independently decode them.
+This tests the installed encoder without transmitting nonzero audio. Diagnostic-only
+encoder ABI is mirrored from the exact upstream header, with compile-time layout
+checks. No core downgrade or native ESP-IDF migration has been justified so far.
