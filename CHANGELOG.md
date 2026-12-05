@@ -17,3 +17,7 @@
   independent FFmpeg decoding; add post-connection peer-acknowledged AVRCP volume.
 - Fix multipoint preparation: persistent saved-peer retries, guarded connecting
   state, and explicit A2DP media start/suspension instead of continuous idle silence.
+
+- Validate Phase 2 on hardware: earbud power-cycle recovery, persistent automatic
+  reconnect, iPhone multipoint, bidirectional audio switching and ESP32 USB power-cycle
+  recovery while iPhone audio continues; all passed without re-pairing.

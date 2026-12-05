@@ -1,88 +1,54 @@
-# Progress
+# AZRV AirBridge progress
 
-- [x] Inspect workspace and GitHub authentication.
-- [x] Verify remote repository is empty.
-- [x] Inspect installed Arduino tooling (CLI 1.6.0, ESP32 core 4.0.0).
-- [x] Establish and push main.
-- [x] Identify connected ESP32-D0WD-V3 revision 3.1 and Bluetooth Classic support.
-- [x] Compile minimal hardware diagnostics (core 4.0.0 / IDF 6.1.1).
-- [x] Obtain standing development-flash approval; verify runtime diagnostics.
-- [ ] Phase 2: A2DP Source discovery, pairing, quiet tone, persistence, multipoint.
-- [ ] Phase 3: station Wi-Fi and local audio transport.
-- [ ] Phase 4: macOS audio integration.
-- [ ] Phase 5: ARM64 PipeWire integration.
-- [ ] Phase 6: security, performance measurement, installation, CI, documentation.
+## Phase 1 — complete
 
-Pairing and repeated silent reconnects are observed on hardware. Requested tone
-commands produced nonzero PCM, but the user reports no audible media playback.
-Radio coexistence and latency remain untested.
+- [x] Inspect GitHub, Arduino CLI 1.6.0 and ESP32 core 4.0.0 / IDF 6.1.1.
+- [x] Identify ESP32-D0WD-V3 revision 3.1, 4 MiB flash, Classic Bluetooth.
+- [x] Compile, flash without full erase and verify A2DP Source initialization.
+- [x] Merge protected PR #1 using a merge commit.
 
-Corrected diagnostics: 1,068,233 bytes program, 41,888 bytes static RAM.
-Physical runtime A2DP Source initialization passed; post-init heap 152,524 bytes,
-minimum 150,564 bytes. See docs/phase1-results.md for evidence and limits.
-ESP32-A2DP 1.8.12 compile probe passes; playback remains unverified.
+## Phase 2 — hardware acceptance complete
 
-## Phase 2 implementation
+- [x] Implement pinned ESP32-A2DP Source and exact-name selection with persistent pairing.
+- [x] Confirm audible two-second 440 Hz playback with 100 ms fades, PCM cap 5%, peer volume 32/127.
+- [x] Independently validate SBC encoding and silent AVDTP/HCI delivery.
+- [x] Fix post-connect AVRCP synchronization and distinguish peer acknowledgment from local volume.
+- [x] Observe earbud case-close disconnection and automatic reconnect after removal, without pairing mode.
+- [x] Fix persistent saved-peer recovery and false connected-state inference from failed readiness ACKs.
+- [x] Keep idle media suspended; explicitly resume for audio and suspend afterward without dropping Bluetooth.
+- [x] User confirms iPhone playback while ESP32 retains its idle connection for 50 seconds.
+- [x] User USB power-cycles ESP32 while iPhone music continues; ESP32 automatically reconnects with saved pairing.
+- [x] Confirm post-power-cycle peer volume32, idle media, zero PCM frames and stable connection through uptime75s.
+- [x] User pauses iPhone; ESP32 resumes, plays the authorized 5% tone audibly, then automatically suspends.
+- [x] User confirms iPhone audio resumes after the ESP32 tone.
+- [x] Complete final ESP32 retention observation while iPhone audio resumed.
+- [x] Run bounded-tone host tests and compile application/diagnostic sketches.
 
-- [x] Create feat/bluetooth-a2dp after merging verified Phase 1 through protected PR #1.
-- [x] Pin ESP32-A2DP revision in a project-local bootstrap script.
-- [x] Implement exact-name discovery, SSP and saved-peer reconnect.
-- [x] Implement silent default and bounded quiet tone; host signal tests pass.
-- [x] Compile and flash Phase 2; verify serial idle and disconnected-command rejection.
-- [x] Pair headphones and observe connected/started media states.
-- [x] Confirm audible media playback after the AVRCP synchronization fix (one authorized 5% faded tone).
-- [ ] Verify reset/reconnect, power-cycle recovery and iPhone multipoint.
+Repository integration is tracked in [PR #2](https://github.com/azrvus/AZRV-AirBridge/pull/2);
+protected merging requires successful CI and a merge commit.
 
-Phase 2 board smoke test: idle heap 232,440 bytes, minimum 225,220 bytes;
-no PCM frames generated. See docs/phase2-results.md. Waiting for exact headphone
-name and pairing-mode confirmation before discovery and audio tests.
+The observed silent-playback issue is resolved in the tested configuration. The
+AVRCP control-path fix is the likely cause; it was not a fully isolated receiver
+A/B experiment. The initial multipoint attempt failed and led to recovery/media
+lifecycle fixes before the successful subsequent checks. See docs/phase2-results.md
+and docs/audio-investigation.md for measurements and limits.
 
-Instrumented 1% test: actual callback peak 326 before and after gain; 175,978
-nonzero interleaved samples at each point. Negotiated SBC 44.1 kHz joint stereo,
-audio started, reported volume 32/127. Waiting for user audibility confirmation;
-no amplitude above 1% authorized. See docs/phase2-results.md.
+## Phase 3 — next
 
-Authorized 5% faded test sent once after approved firmware update and reconnect.
-PCM peak 1637 before/after gain, 176,270 nonzero interleaved samples, volume32/127,
-SBC 44.1 kHz joint stereo. Muted; waiting for user audibility confirmation.
-No further amplitude increase authorized.
+- [ ] Create a new feature branch after Phase 2 merges.
+- [ ] Implement Station Mode provisioning and existing-router reconnection, with no hotspot.
+- [ ] Implement authenticated local UDP PCM, session replay protection and bounded buffering.
+- [ ] Add a minimal generated-tone / WAV sender and manual-IP/mDNS hostname discovery.
+- [ ] Compile, test protocol handling and verify simultaneous Wi-Fi/Bluetooth on hardware.
+- [ ] Measure actual loss, underruns, heap and stability; latency remains unmeasured until a physical measurement.
 
-## Silent-playback investigation
+## Later phases — not implemented
 
-- [x] Stop audible tests and amplitude escalation after user reports no media audio.
-- [x] Inspect pinned library and IDF source; compare official minimal source example.
-- [x] Run silence-only standalone callback/SBC/AVDTP/HCI hardware trace.
-- [x] Independently decode radio-bound SBC silence and offline nonzero encoder output.
-- [x] Separate local volume from peer AVRCP acknowledgment; implement post-connect synchronization.
-- [x] Enable passive AVRCP media-key observation (target was previously opt-in/disabled).
-- [x] Verify corrected application silently reconnects, peer volume acknowledges 32, media starts, PCM stays zero.
-- [ ] Receiver-side physical baseline with properly worn earbuds and known iPhone audio.
+- [ ] macOS live system-audio capture and selectable virtual output.
+- [ ] ARM64 Linux PipeWire output and systemd service.
+- [ ] Production provisioning/storage, installation, startup and performance polish.
 
-No source encoding/transport defect found in non-audible checks. Unsynchronized
-initial volume is a confirmed control-path gap and a plausible cause; sole playback
-root cause remains unproven. Wear detection is not confirmed in primary material.
-Detailed evidence and limits: docs/audio-investigation.md.
-
-User reports normal known iPhone audio, with usual near-mute at one bar and audible
-at two bars; user believes there is no in-ear sensor. Receiver general playback is
-working. ESP32 audibility after the AVRCP synchronization fix remains untested;
-no additional audible test or amplitude escalation performed.
-
-Controlled post-fix test: connected/STARTED, confirmed peer volume 32, unchanged
-5% cap and matching sample counters; user confirmed hearing the tone. Observed
-silent-playback failure is resolved in this configuration. Headphone power-cycle
-and iPhone multipoint tests remain pending; no additional playback initiated.
-
-## Phase 2 acceptance continuation
-
-- [x] Earbud case-close: observe disconnection and stopped PCM counter.
-- [x] Earbud removal without pairing mode: observe automatic saved-pair reconnect, peer volume32 and media ready.
-- [x] User reports iPhone connected and hears iPhone music.
-- [ ] Sustained simultaneous iPhone/ESP32 connection and switch back to ESP32.
-- [ ] ESP32 USB power-cycle recovery while iPhone stays connected.
-
-Initial sustained multipoint attempt exposed loss of the ESP32 connection and no
-recovery after phone playback paused. Corrections in progress: persistent rate-limited
-saved-peer retries, guarding false connected-state inference from failed media ACKs,
-and explicit media start/idle suspension so a permanent silence stream does not
-occupy the headphones' media channel. No new pairing or amplitude change requested.
+No radio coexistence, network streaming, live desktop capture or latency success is
+claimed yet. Development firmware uploads are approved; full flash erase and unrelated
+system-wide changes still require explicit approval. No actual credentials, personal
+device identifiers or raw serial logs belong in Git.

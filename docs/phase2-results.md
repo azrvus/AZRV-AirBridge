@@ -1,5 +1,24 @@
 # Phase 2 results — 2026-12-05
 
+## Final acceptance — passed on 2026-12-05
+
+| Criterion | Actual evidence |
+| --- | --- |
+| Headphone power-cycle recovery | User closed the case and removed earbuds without pairing mode; serial observed disconnect then automatic saved-peer reconnect. |
+| Automatic reconnection | Reconnect and peer volume32 acknowledged without start/pair commands; repeated resets and a physical USB power cycle preserved pairing. |
+| Simultaneous iPhone and ESP32 | User confirmed phone Connected and audible iPhone music; ESP32 stayed connected with idle media for a 50-second observation. |
+| Audio switching without re-pairing | User paused iPhone, heard the authorized 5% ESP32 tone, then resumed and heard iPhone music again. |
+| ESP32 power-cycle while iPhone remains connected | User unplugged/replugged USB while iPhone music continued; ESP32 silently reconnected and stayed connected through uptime75s. |
+
+Final tone telemetry: one two-second 440 Hz request with 100 ms fades; peer volume
+32/127; generator/post-volume peaks1637; both nonzero interleaved sample counts
+176,270. Media resumed to STARTED then automatically suspended. After iPhone music
+resumed, ESP32 remained connected from uptime182.217–231.551 s, media suspended,
+PCM counter fixed at112,000, heap134,660 bytes and minimum125,504 bytes.
+No pairing, amplitude increase, hotspot or Wi-Fi change was needed for these checks.
+Earlier failed attempts and fixes are retained below as the engineering record.
+
+
 ## Compilation and host tests
 
 - Arduino ESP32 core 4.0.0 / IDF 6.1.1; ESP32-A2DP pinned at

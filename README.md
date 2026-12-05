@@ -17,11 +17,14 @@ multipoint behavior require physical testing; no playback capability is claimed 
 
 ## Development status
 
-Phase 1: chip identity and runtime A2DP Source initialization verified.
-Phase 2: Bluetooth Source discovery, reconnect and quiet-tone code in development;
-headphone test-tone playback is confirmed audible after the AVRCP synchronization
-fix. Headphone power-cycle recovery and iPhone multipoint tests remain pending.
-See [pipeline findings](docs/audio-investigation.md). See [Bluetooth testing](docs/bluetooth.md). See [hardware results](docs/phase1-results.md). See [PROGRESS.md](PROGRESS.md).
+Phase 1 hardware and runtime A2DP Source initialization are verified.
+Phase 2 now has user-confirmed audible SBC playback, persistent reconnect and
+bidirectional iPhone/ESP32 multipoint switching. The five physical acceptance checks passed; build/test status is tracked in
+[PR #2](https://github.com/azrvus/AZRV-AirBridge/pull/2). Wi-Fi streaming and desktop system-audio clients are not
+yet implemented.
+
+See [progress](PROGRESS.md), [Bluetooth setup](docs/bluetooth.md),
+[hardware results](docs/phase2-results.md) and [pipeline investigation](docs/audio-investigation.md).
 
 ## License
 
