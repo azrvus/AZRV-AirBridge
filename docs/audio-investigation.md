@@ -123,3 +123,29 @@ volume synchronization, rather than another amplitude increase.
 - Run `python3 scripts/analyze-sbc-capture.py <local-capture>` for the offline signal.
 - Add `--kind silence` for the radio-bound silent sample. FFmpeg must already be available.
 - Neither analysis command plays audio. Keep SBC/PCM artifacts in ignored `.local`.
+
+## Corrected application runtime verification
+
+Normal upload verified; no full/NVS erase. On reset, saved pairing reconnected.
+At uptime 20.019 s local volume was 32 and confirmed peer volume 32, after an
+explicit command returned ESP_OK and a peer acknowledgment arrived. Media became
+STARTED; at 30.020 and 40.021 s callback frame counts were 361,088 and 801,536.
+Pre/post-volume peaks and nonzero counts remained zero: no audible test command
+was sent. Heap was 134,512 bytes, minimum 125,496 bytes. Both application and
+standalone diagnostics compile; host tests and independent SBC analyses pass.
+
+## Current assessment and physical gate
+
+A definite AVRCP synchronization/observability gap is fixed. It is the strongest
+actionable playback-control candidate, but absence of an earlier peer-volume
+measurement prevents proving it caused all earlier silence. Software-visible
+encoder/format/packet flow is healthy in the tests performed. Remaining receiver
+questions (internal rendering, wear/fit gating, actual audible level, and peer
+SBC decode behavior) require a physical baseline; they cannot be settled from
+controller-completion events alone.
+
+Requested next: temporarily unplug ESP32 so its silent active A2DP stream cannot
+compete through multipoint, properly wear both earbuds, and play known audio on
+an iPhone at low volume. Report audibility and any actual Baseus-app wear-detection
+setting. No additional ESP32 tone or amplitude increase is requested or initiated.
+PR #2 remains draft and audible playback acceptance remains open.

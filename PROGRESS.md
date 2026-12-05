@@ -13,7 +13,9 @@
 - [ ] Phase 5: ARM64 PipeWire integration.
 - [ ] Phase 6: security, performance measurement, installation, CI, documentation.
 
-No physical playback, pairing, radio coexistence, or latency tests performed.
+Pairing and repeated silent reconnects are observed on hardware. Requested tone
+commands produced nonzero PCM, but the user reports no audible media playback.
+Radio coexistence and latency remain untested.
 
 Corrected diagnostics: 1,068,233 bytes program, 41,888 bytes static RAM.
 Physical runtime A2DP Source initialization passed; post-init heap 152,524 bytes,
@@ -27,7 +29,8 @@ ESP32-A2DP 1.8.12 compile probe passes; playback remains unverified.
 - [x] Implement exact-name discovery, SSP and saved-peer reconnect.
 - [x] Implement silent default and bounded quiet tone; host signal tests pass.
 - [x] Compile and flash Phase 2; verify serial idle and disconnected-command rejection.
-- [ ] Pair headphones and verify quiet playback with user confirmation.
+- [x] Pair headphones and observe connected/started media states.
+- [ ] Confirm audible media playback with the user.
 - [ ] Verify reset/reconnect, power-cycle recovery and iPhone multipoint.
 
 Phase 2 board smoke test: idle heap 232,440 bytes, minimum 225,220 bytes;
@@ -43,3 +46,19 @@ Authorized 5% faded test sent once after approved firmware update and reconnect.
 PCM peak 1637 before/after gain, 176,270 nonzero interleaved samples, volume32/127,
 SBC 44.1 kHz joint stereo. Muted; waiting for user audibility confirmation.
 No further amplitude increase authorized.
+
+## Silent-playback investigation
+
+- [x] Stop audible tests and amplitude escalation after user reports no media audio.
+- [x] Inspect pinned library and IDF source; compare official minimal source example.
+- [x] Run silence-only standalone callback/SBC/AVDTP/HCI hardware trace.
+- [x] Independently decode radio-bound SBC silence and offline nonzero encoder output.
+- [x] Separate local volume from peer AVRCP acknowledgment; implement post-connect synchronization.
+- [x] Enable passive AVRCP media-key observation (target was previously opt-in/disabled).
+- [x] Verify corrected application silently reconnects, peer volume acknowledges 32, media starts, PCM stays zero.
+- [ ] Receiver-side physical baseline with properly worn earbuds and known iPhone audio.
+
+No source encoding/transport defect found in non-audible checks. Unsynchronized
+initial volume is a confirmed control-path gap and a plausible cause; sole playback
+root cause remains unproven. Wear detection is not confirmed in primary material.
+Detailed evidence and limits: docs/audio-investigation.md.

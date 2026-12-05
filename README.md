@@ -19,7 +19,8 @@ multipoint behavior require physical testing; no playback capability is claimed 
 
 Phase 1: chip identity and runtime A2DP Source initialization verified.
 Phase 2: Bluetooth Source discovery, reconnect and quiet-tone code in development;
-headphone playback is not yet verified. See [Bluetooth testing](docs/bluetooth.md). See [hardware results](docs/phase1-results.md). See [PROGRESS.md](PROGRESS.md).
+headphone media remains inaudible in user tests and is under investigation.
+See [pipeline findings](docs/audio-investigation.md). See [Bluetooth testing](docs/bluetooth.md). See [hardware results](docs/phase1-results.md). See [PROGRESS.md](PROGRESS.md).
 
 ## License
 
