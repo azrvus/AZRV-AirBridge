@@ -31,5 +31,15 @@ int main() {
     if (sample > peak) peak = sample;
   }
   assert(peak >= 325 && tone.next() == 0);
+  tone.triggerFivePercent();
+  peak = 0;
+  for (uint32_t i = 0; i < QuietTone::kFrames; ++i) {
+    const int sample = std::abs(static_cast<int>(tone.next()));
+    assert(sample <= 1638);
+    if (i < 441 || i >= QuietTone::kFrames - 441) assert(sample <= 164);
+    if (sample > peak) peak = sample;
+  }
+  assert(peak >= 1636 && tone.next() == 0);
+  for (int i = 0; i < 1000; ++i) assert(tone.next() == 0);
   std::cout << "Quiet tone: silence, peak bound, frequency, duration and mute passed\n";
 }

@@ -61,3 +61,13 @@ library's exponential software attenuation; headphone volume remains separate.
 The earlier instructions describing additional software attenuation apply to the
 first test image only. Do not increase above 1% without the user's confirmation.
 A codec value of -1 means no negotiated-format event was observed, not a known format.
+
+### Authorized 5% test
+
+The user reported no audible tone at 1% and authorized one 5% replay. `tone5` caps
+PCM at 1638/32768 (4.9988%) for two seconds, including 100 ms fade-in/fade-out,
+then produces silence automatically. The command rejects playback unless connected
+and the library reports volume 32/127. No higher amplitude command is provided.
+The user explicitly approved the necessary firmware update/reconnection. If this
+is inaudible, investigate SBC delivery, AVRCP synchronization and potential wear
+detection before proposing any further amplitude increase. Await user confirmation.

@@ -134,6 +134,12 @@ void command(String line) {
     Serial.println("Target saved locally; use start when headphones are ready");
   } else if (line == "start") {
     startSource();
+  } else if (line == "tone5") {
+    if (!connected.load()) { Serial.println("Tone rejected: headphones not connected"); return; }
+    if (source.get_volume() != 32) { Serial.println("Tone rejected: reported volume must be 32/127"); return; }
+    prePeak.store(0); postPeak.store(0); preNonzero.store(0); postNonzero.store(0);
+    testTone.triggerFivePercent();
+    Serial.println("Requested ONE 2-second 440 Hz tone, PCM cap 1638/32768 (4.999%), 100 ms fades");
   } else if (line == "tone1") {
     if (!connected.load()) { Serial.println("Tone rejected: headphones not connected"); return; }
     prePeak.store(0); postPeak.store(0); preNonzero.store(0); postNonzero.store(0);
@@ -148,7 +154,7 @@ void command(String line) {
   } else if (line == "status") {
     status();
   } else {
-    Serial.println("Commands: target <exact name> | start | status | tone | tone1 | mute");
+    Serial.println("Commands: target <exact name> | start | status | tone | tone1 | tone5 | mute");
   }
 }
 void setup() {
