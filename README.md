@@ -17,9 +17,12 @@ multipoint behavior require physical testing; no playback capability is claimed 
 
 ## Development status
 
-Phase 1: environment inspection and hardware verification in progress.
-Firmware is not yet flashed. See [PROGRESS.md](PROGRESS.md).
+Phase 1: chip identity verified and Arduino diagnostics compiled successfully.
+Runtime verification awaits approval to flash; no audio playback is implemented. See [PROGRESS.md](PROGRESS.md).
 
 ## License
 
 MIT © 2026 AZRV
+
+Build instructions: [hardware setup](docs/hardware.md).
+Dependency findings: [architecture](docs/architecture.md).
