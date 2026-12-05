@@ -33,3 +33,8 @@ ESP32-A2DP 1.8.12 compile probe passes; playback remains unverified.
 Phase 2 board smoke test: idle heap 232,440 bytes, minimum 225,220 bytes;
 no PCM frames generated. See docs/phase2-results.md. Waiting for exact headphone
 name and pairing-mode confirmation before discovery and audio tests.
+
+Instrumented 1% test: actual callback peak 326 before and after gain; 175,978
+nonzero interleaved samples at each point. Negotiated SBC 44.1 kHz joint stereo,
+audio started, reported volume 32/127. Waiting for user audibility confirmation;
+no amplitude above 1% authorized. See docs/phase2-results.md.

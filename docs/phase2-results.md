@@ -46,3 +46,22 @@ Host tests verify the new peak cap and finite duration. A firmware upload is
 necessary because the previous image has no runtime amplitude or telemetry controls;
 it interrupts the live session but preserves NVS and saved pairing. Runtime results
 for this update are pending; no further amplitude increase is authorized.
+
+### Instrumented 1% test — actual hardware
+
+- Updated image compiled: 1,095,449 bytes program / 42,728 bytes static RAM.
+- Normal upload hash verification passed; saved pairing retained, no full erase.
+  Firmware replacement necessarily interrupted the connection. It reconnected
+  without a new target command or manual pairing procedure.
+- Sent exactly one `tone1` command, then mute after the bounded tone completed.
+- Generator peak: 326; post-volume peak: 326 (0.9949% of 32768, cap 327).
+- Generator and post-volume nonzero counts both 175,978 interleaved samples.
+  This establishes actual nonzero PCM reaching the stack callback after gain.
+- Audio state: 1 = STARTED. Library/AVRCP volume: 32/127; PCM gain unity.
+- Observed codec type 0 = SBC; CIE bytes 21 15 02 2e. Using installed SDK bit
+  definitions: 44.1 kHz, joint stereo, 16 blocks, 8 subbands, loudness allocation,
+  bitpool range 2–46. Callback input is stereo signed 16-bit PCM.
+- No software mute prevented those nonzero samples. Earbud-internal acoustic mute
+  cannot be inferred from these counters or the nonzero AVRCP volume alone.
+- User confirmation of audibility is pending. No further amplitude increase or
+  playback test performed after this single requested tone.
